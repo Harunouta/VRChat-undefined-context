@@ -1,3 +1,4 @@
+**DOCS：** https://harunouta.github.io/VRChat-undefined-context/
 # vrchat-unindexed-context
 
 > AI Slopに勝つための、VRChat実地コンテキスト取得 & 炎上リスク診断 MCPサーバー
