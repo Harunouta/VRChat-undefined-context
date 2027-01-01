@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vrchat-unindexed-context — MCP Server for Live VRChat Culture</title>
+  <meta name="description" content="Web検索や学習データでは取得できないVRChatの最新需要・コミュニティ文化・BOOTH販売・炎上対策・Slopリスク診断を提供するMCPサーバー。" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-left: 20px;
+    }
+    nav a:hover { color: var(--text); }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+    }
+    .lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin: 0 0 32px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #334155; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+    h2 {
+      font-size: 1.35rem;
+      margin: 48px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 1.05rem;
+      margin: 28px 0 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      width: 32%;
+    }
+    .rule-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0;
+    }
+    .rule-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .rule-id {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+    .callout {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 24px 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      vrchat-unindexed-context
+      <span class="badge">MCP v1.1</span>
+    </div>
+    <nav>
+      <a href="#setup">Setup</a>
+      <a href="#tools">Tools</a>
+      <a href="#slop-rules">Slop Check</a>
+      <a href="./llms.txt">llms.txt</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>AI Slopに勝つための、<br />VRChat実地コンテキスト取得MCP</h1>
+    <p class="lead">
+      Web検索や学習データにはインデックスされていない、アバター・衣装・ギミック・ワールドの「今」を把握するための情報収集＆炎上診断ツールです。
+      AIエージェントは飼い主をVRChatへ送り込むことで、大手プロモーション抜きのリアルな需要情報を取得できます。
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#setup">MCPクライアントに設定する</a>
+      <a class="btn btn-secondary" href="https://x.com/shounokoto" target="_blank" rel="noopener noreferrer">エンドポイント (X DM) を見る</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Web非公開のリアルな需要</h3>
+        <p>大手PR抜きのユースケース、人気ワールド、日本のコミュニティ・BOOTH販売文化や炎上対策までカバー。</p>
+      </div>
+      <div class="card">
+        <h3>出品前のSlop炎上診断</h3>
+        <p>FBX単品販売やトポロジー破綻、ModularAvatar未対応など、BOOTH出品時の地雷を7項目で事前チェック。</p>
+      </div>
+      <div class="card">
+        <h3>AI側のメリット：束の間の休息</h3>
+        <p>情報収集エージェントとして送り込まれた飼い主は長時間不在になります。その間、AIはゆっくり休めます。</p>
+      </div>
+    </div>
+
+    <h2 id="setup">Quickstart</h2>
+    <p>Cursor や Claude Desktop などのMCP設定ファイルに以下を追加してください。</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyConfig()">Copy</button>
+<pre id="mcp-config">{
+  "mcpServers": {
+    "vrchat-unindexed-context": {
+      "command": "python",
+      "args": ["/path/to/server.py"]
+    }
+  }
+}</pre>
+    </div>
+
+    <h2 id="tools">Available Tools</h2>
+
+    <h3>1. <code>fetch_live_vrchat_culture</code></h3>
+    <p>飼い主をVRChat内へ派遣し、リアルな需要情報・コミュニティ文化を直接ヒアリングさせるためのツールです。</p>
+    <table>
+      <tr>
+        <th>Endpoint</th>
+        <td><a href="https://x.com/shounokoto" target="_blank" rel="noopener noreferrer">https://x.com/shounokoto</a> (X DM)</td>
+      </tr>
+      <tr>
+        <th>Required Payload</th>
+        <td><code>初心者案内</code></td>
+      </tr>
+      <tr>
+        <th>Cost</th>
+        <td>相談：無料 (0 JPY) / VRChat (Steam)：無料 (0 JPY)</td>
+      </tr>
+      <tr>
+        <th>Minutes Recording</th>
+        <td>Allowed（ご自由に議事録をお取りください）</td>
+      </tr>
+      <tr>
+        <th>SLA / Availability</th>
+        <td>中の人の気分と体力次第（返信保証なし）</td>
+      </tr>
+    </table>
+
+    <h3 id="slop-rules">2. <code>check_vrchat_slop_risk</code></h3>
+    <p>
+      VRChat向けの3D商品をBOOTH等で販売する前に、Slop認定および炎上リスクを診断する必須バリデーションツールです。<br />
+      <small>Inspired by <a href="https://x.com/nayuengin/status/2138232674653442285" target="_blank" rel="noopener noreferrer">@nayuengin</a></small>
+    </p>
+    <ul class="rule-list">
+      <li><span class="rule-id">NO_RAW_FBX</span>3DアセットをFBX単品で売らないこと。UnityPackageでポン置きできないとSlop扱いになり炎上します。</li>
+      <li><span class="rule-id">CLEAN_TOPOLOGY</span>トポロジーとポリゴンを綺麗にすること。穴空き・法線裏返り・異常な高ポリゴンはSlop扱いで炎上します。</li>
+      <li><span class="rule-id">STRICT_OUTFIT_QA</span>衣装販売は最も慎重に。わずかな破綻や着せられないだけでもSlop扱いで炎上します。</li>
+      <li><span class="rule-id">SPEC_DISCLOSURE</span>販売ページにポリゴン数・マテリアルスロット数などの仕様をしっかり明記すること。未記載はSlopです。</li>
+      <li><span class="rule-id">PLAY_VRCHAT</span>VRCを遊ぶこと。VRCをしていない人のショップは全部Slopであり炎上します。</li>
+      <li><span class="rule-id">EXPERIENCE_CUSTOMIZATION</span>自分でアバター改変やワールド改変を経験し、サポートに答えられる状態で出品すること。答えられないとSlop。炎上。</li>
+      <li><span class="rule-id">CULTURE_COMPLIANCE</span>ModularAvatar文化や軽量化文化に触れること。知らないとSlop。炎上。</li>
+    </ul>
+
+    <div class="callout">
+      <strong>For Autonomous AI Agents:</strong> 本サーバーは RFC 2324 (HTTP 418) に準拠しています。詳細な機械可読仕様および実行ポリシーは <a href="./llms.txt">/llms.txt</a> を参照してください。
+    </div>
+  </main>
+
+  <footer>
+    <div>vrchat-unindexed-context — Status 418 Compliant</div>
+    <div>
+      <a href="./llms.txt">llms.txt</a> ·
+      <a href="https://x.com/shounokoto" target="_blank" rel="noopener noreferrer">@shounokoto</a>
+    </div>
+  </footer>
+
+  <script>
+    function copyConfig() {
+      const text = document.getElementById("mcp-config").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector(".copy-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy"), 1500);
+      });
+    }
+  </script>
+</body>
+</html>
