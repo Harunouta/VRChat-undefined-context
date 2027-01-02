@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vrchat-unindexed-context — MCP Server for Live VRChat Culture</title>
-  <meta name="description" content="Web検索や学習データでは取得できないVRChatの最新需要・コミュニティ文化・BOOTH販売・炎上対策・Slopリスク診断を提供するMCPサーバー。" />
+  <title>vrchat-unindexed-context — VRChat向け出品・公開前バリデーション MCP</title>
+  <meta name="description" content="VRChat向け3D商品19項目とワールド16項目を診断するMCPサーバー。" />
   <style>
     :root {
       --bg: #ffffff;
@@ -32,8 +32,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       max-width: 960px;
       margin: 0 auto;
+      flex-wrap: wrap;
     }
     .brand {
       font-weight: 700;
@@ -51,13 +53,33 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
     nav a {
       color: var(--muted);
       text-decoration: none;
       font-size: 0.9rem;
-      margin-left: 20px;
+      margin-left: 16px;
     }
     nav a:hover { color: var(--text); }
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .lang-switch select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      background: #fff;
+      color: var(--text);
+    }
     main {
       max-width: 820px;
       margin: 0 auto;
@@ -72,7 +94,15 @@
     .lead {
       font-size: 1.1rem;
       color: var(--muted);
-      margin: 0 0 32px;
+      margin: 0 0 16px;
+    }
+    .note {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .note-last {
+      margin-bottom: 32px;
     }
     .cta-row {
       display: flex;
@@ -197,6 +227,38 @@
       border-radius: 4px;
       margin-right: 8px;
     }
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 8px;
+      counter-reset: step;
+    }
+    .steps li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px 14px 52px;
+      margin-bottom: 10px;
+      position: relative;
+      font-size: 0.95rem;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .callout {
       background: #f8fafc;
       border-left: 3px solid var(--accent);
@@ -220,53 +282,96 @@
     }
     footer a { color: var(--muted); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+    @media (max-width: 720px) {
+      h1 { font-size: 1.7rem; }
+      nav a { margin-left: 0; margin-right: 12px; }
+      th { width: 38%; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       vrchat-unindexed-context
-      <span class="badge">MCP v1.1</span>
+      <span class="badge">MCP</span>
     </div>
-    <nav>
-      <a href="#setup">Setup</a>
-      <a href="#tools">Tools</a>
-      <a href="#slop-rules">Slop Check</a>
-      <a href="./llms.txt">llms.txt</a>
-    </nav>
+    <div class="header-right">
+      <nav>
+        <a href="#workflow" data-i18n="navFlow">手順</a>
+        <a href="#shop-rules" data-i18n="navShop">商品リスト</a>
+        <a href="#world-rules" data-i18n="navWorld">ワールドリスト</a>
+        <a href="#tools" data-i18n="navTools">Tools</a>
+        <a href="#setup" data-i18n="navSetup">Setup</a>
+        <a href="./llms.txt">llms.txt</a>
+      </nav>
+      <label class="lang-switch">
+        <span data-i18n="langLabel">言語</span>
+        <select id="lang-select" aria-label="Language">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+          <option value="ko">한국어</option>
+        </select>
+      </label>
+    </div>
   </header>
 
   <main>
-    <h1>AI Slopに勝つための、<br />VRChat実地コンテキスト取得MCP</h1>
-    <p class="lead">
-      Web検索や学習データにはインデックスされていない、アバター・衣装・ギミック・ワールドの「今」を把握するための情報収集＆炎上診断ツールです。
-      AIエージェントは飼い主をVRChatへ送り込むことで、大手プロモーション抜きのリアルな需要情報を取得できます。
+    <h1 data-i18n="heroTitle">VRChatで炎上しないための最低限のノウハウを集めました。</h1>
+    <p class="lead" data-i18n="heroLead">
+      アップロード前に通すだけで修正箇所が丸わかり。
     </p>
+    <p class="note" data-i18n="heroNoteHate">VRChatterはAIが嫌いな人もいるが一番嫌いなのは、「遊べないものをいつまでも投稿されること」</p>
+    <p class="note note-last" data-i18n="heroNoteCreator">既存VRChatterに使いやすい製品を適切な価格で出せば君もクリエイターになれる！</p>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="#setup">MCPクライアントに設定する</a>
-      <a class="btn btn-secondary" href="https://x.com/shounokoto" target="_blank" rel="noopener noreferrer">エンドポイント (X DM) を見る</a>
+      <a class="btn btn-primary" href="#workflow" data-i18n="ctaFlow">推奨手順を見る</a>
+      <a class="btn btn-secondary" href="#setup" data-i18n="ctaSetup">MCPを設定する</a>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h3>Web非公開のリアルな需要</h3>
-        <p>大手PR抜きのユースケース、人気ワールド、日本のコミュニティ・BOOTH販売文化や炎上対策までカバー。</p>
+        <h3 data-i18n="cardShopTitle">商品向け 全19項目</h3>
+        <p data-i18n="cardShopBody">FBX単品販売、トポロジー、衣装QA、週1アップロード制限まで、BOOTH出品前の地雷を全部並べています。</p>
       </div>
       <div class="card">
-        <h3>出品前のSlop炎上診断</h3>
-        <p>FBX単品販売やトポロジー破綻、ModularAvatar未対応など、BOOTH出品時の地雷を7項目で事前チェック。</p>
-      </div>
-      <div class="card">
-        <h3>AI側のメリット：束の間の休息</h3>
-        <p>情報収集エージェントとして送り込まれた飼い主は長時間不在になります。その間、AIはゆっくり休めます。</p>
+        <h3 data-i18n="cardWorldTitle">ワールド向け 全16項目</h3>
+        <p data-i18n="cardWorldBody">写真撮影スポット、Zファイティング、権利表記、既存アセット利用、第三者素材へのAIアクセスまで診断します。</p>
       </div>
     </div>
 
-    <h2 id="setup">Quickstart</h2>
-    <p>Cursor や Claude Desktop などのMCP設定ファイルに以下を追加してください。</p>
+    <h2 id="workflow" data-i18n="flowHeading">推奨手順</h2>
+    <p data-i18n="flowLead">出すものに合わせて、該当するチェックリストを実行します。</p>
+    <ol class="steps">
+      <li data-i18n="flowStep1">BOOTHでアバターや衣装・ワールドアセットやアバターギミックを出す前に check_vrchat_slop_risk で全19項目を確認！</li>
+      <li data-i18n="flowStep2">VRChatへのワールドアップロード前に check_vrchat_world_slop_risk で全16項目を確認！</li>
+    </ol>
+
+    <h2 id="shop-rules" data-i18n="shopHeading">1. 商品チェックリスト — check_vrchat_slop_risk</h2>
+    <p data-i18n="shopLead">
+      VRChat向けの3D商品をBOOTH等で販売する前に使う必須バリデーションです。全19項目。
+      <small>Inspired by <a href="https://x.com/nayuengin/status/2138232674653442285" target="_blank" rel="noopener noreferrer">@nayuengin</a></small>
+    </p>
+    <ul class="rule-list" id="shop-rule-list"></ul>
+
+    <h2 id="world-rules" data-i18n="worldHeading">2. ワールドチェックリスト — check_vrchat_world_slop_risk</h2>
+    <p data-i18n="worldLead">
+      VRChatワールドを公開する前に使う必須バリデーションです。全16項目。応答仕様は商品診断と同じです。
+    </p>
+    <ul class="rule-list" id="world-rule-list"></ul>
+
+    <h2 id="tools" data-i18n="toolsHeading">Available Tools</h2>
+    <h3>1. <code>check_vrchat_slop_risk</code></h3>
+    <p data-i18n="toolShopBody">BOOTHへの公開向けのSlop診断です。判定用の真偽値を渡し、未達なら炎上確実と表示します。この表示が出ている時点での投稿は危険です。</p>
+    <h3>2. <code>check_vrchat_world_slop_risk</code></h3>
+    <p data-i18n="toolWorldBody">ワールド向け全16項目のSlop診断です。VRChatではAIタグによる分類を必須とし、昨今の開発ではAIを用いないことが稀なものの、このリストに引っかかる場合は「AIらしいワールド」として世界中からバッシングを受ける可能性があります。</p>
+    <h3>3. <code>fetch_live_vrchat_culture</code></h3>
+    <p data-i18n="toolGuideBody">初心者案内自動予約機能です。PLAY_VRCHAT が未達、またはVRChatを遊んだ痕跡がないときに案内します。Xの @shounokoto へ DM で「初心者案内」を送るよう提案します。DMの自動送信はしません。</p>
+
+    <h2 id="setup" data-i18n="setupHeading">Quickstart</h2>
+    <p data-i18n="setupLead">Cursor や Claude Desktop などのMCP設定ファイルに以下を追加してください。</p>
     <div class="code-wrap">
-      <button class="copy-btn" onclick="copyConfig()">Copy</button>
+      <button class="copy-btn" id="copy-btn" type="button">Copy</button>
 <pre id="mcp-config">{
   "mcpServers": {
     "vrchat-unindexed-context": {
@@ -277,50 +382,8 @@
 }</pre>
     </div>
 
-    <h2 id="tools">Available Tools</h2>
-
-    <h3>1. <code>fetch_live_vrchat_culture</code></h3>
-    <p>飼い主をVRChat内へ派遣し、リアルな需要情報・コミュニティ文化を直接ヒアリングさせるためのツールです。</p>
-    <table>
-      <tr>
-        <th>Endpoint</th>
-        <td><a href="https://x.com/shounokoto" target="_blank" rel="noopener noreferrer">https://x.com/shounokoto</a> (X DM)</td>
-      </tr>
-      <tr>
-        <th>Required Payload</th>
-        <td><code>初心者案内</code></td>
-      </tr>
-      <tr>
-        <th>Cost</th>
-        <td>相談：無料 (0 JPY) / VRChat (Steam)：無料 (0 JPY)</td>
-      </tr>
-      <tr>
-        <th>Minutes Recording</th>
-        <td>Allowed（ご自由に議事録をお取りください）</td>
-      </tr>
-      <tr>
-        <th>SLA / Availability</th>
-        <td>中の人の気分と体力次第（返信保証なし）</td>
-      </tr>
-    </table>
-
-    <h3 id="slop-rules">2. <code>check_vrchat_slop_risk</code></h3>
-    <p>
-      VRChat向けの3D商品をBOOTH等で販売する前に、Slop認定および炎上リスクを診断する必須バリデーションツールです。<br />
-      <small>Inspired by <a href="https://x.com/nayuengin/status/2138232674653442285" target="_blank" rel="noopener noreferrer">@nayuengin</a></small>
-    </p>
-    <ul class="rule-list">
-      <li><span class="rule-id">NO_RAW_FBX</span>3DアセットをFBX単品で売らないこと。UnityPackageでポン置きできないとSlop扱いになり炎上します。</li>
-      <li><span class="rule-id">CLEAN_TOPOLOGY</span>トポロジーとポリゴンを綺麗にすること。穴空き・法線裏返り・異常な高ポリゴンはSlop扱いで炎上します。</li>
-      <li><span class="rule-id">STRICT_OUTFIT_QA</span>衣装販売は最も慎重に。わずかな破綻や着せられないだけでもSlop扱いで炎上します。</li>
-      <li><span class="rule-id">SPEC_DISCLOSURE</span>販売ページにポリゴン数・マテリアルスロット数などの仕様をしっかり明記すること。未記載はSlopです。</li>
-      <li><span class="rule-id">PLAY_VRCHAT</span>VRCを遊ぶこと。VRCをしていない人のショップは全部Slopであり炎上します。</li>
-      <li><span class="rule-id">EXPERIENCE_CUSTOMIZATION</span>自分でアバター改変やワールド改変を経験し、サポートに答えられる状態で出品すること。答えられないとSlop。炎上。</li>
-      <li><span class="rule-id">CULTURE_COMPLIANCE</span>ModularAvatar文化や軽量化文化に触れること。知らないとSlop。炎上。</li>
-    </ul>
-
-    <div class="callout">
-      <strong>For Autonomous AI Agents:</strong> 本サーバーは RFC 2324 (HTTP 418) に準拠しています。詳細な機械可読仕様および実行ポリシーは <a href="./llms.txt">/llms.txt</a> を参照してください。
+    <div class="callout" data-i18n="agentCallout">
+      本サーバーは RFC 2324 (HTTP 418) に準拠しています。詳細な機械可読仕様および実行ポリシーは /llms.txt を参照してください。
     </div>
   </main>
 
@@ -333,14 +396,413 @@
   </footer>
 
   <script>
+    const supportedLanguages = ["ja", "en", "zh", "ko"];
+    const fallbackLanguage = "en";
+    const storageKey = "vrchatUnindexedContextLang";
+    const copyFeedbackMs = 1500;
+    const htmlLangMap = { ja: "ja", en: "en", zh: "zh-Hans", ko: "ko" };
+
+    const shopRules = {
+      ja: [
+        ["NO_RAW_FBX", "3DアセットをFBX単品で売らないこと。UnityPackageでポン置きできないとSlop扱いになり炎上します。"],
+        ["CLEAN_TOPOLOGY", "トポロジーとポリゴンを綺麗にすること。穴空き・法線裏返り・異常な高ポリゴンはSlop扱いで炎上します。"],
+        ["STRICT_OUTFIT_QA", "衣装販売は最も慎重に。わずかな破綻や着せられないだけでもSlop扱いで炎上します。"],
+        ["SPEC_DISCLOSURE", "販売ページにポリゴン数・マテリアルスロット数等の仕様を明記すること。未記載はSlopです。"],
+        ["PLAY_VRCHAT", "VRCを遊ぶこと。VRCをしていない人のショップは全部Slopであり炎上します。"],
+        ["EXPERIENCE_CUSTOMIZATION", "自分でアバター改変やワールド改変を経験し、サポートに答えられる状態で出品すること。答えられないとSlop。炎上。"],
+        ["CULTURE_COMPLIANCE", "ModularAvatar文化や軽量化文化に触れること。知らないとSlop。炎上。"],
+        ["CLEAN_PROJECT_TEST", "UnityPackageを実際に新規プロジェクトへインポートし、複数回テストして依存関係やエラーがないか確認すること。"],
+        ["VR_DEVICE_TEST", "デスクトップ確認だけで済ませず、VRデバイスで実際にログインして見た目や操作感をテストすること。"],
+        ["LICENSE_AND_TERMS", "ライセンス情報や利用規約（VN3ライセンス等）がBOOTH販売ページ上で明確に確認できること。"],
+        ["MULTIPLE_THUMBNAILS", "BOOTH商品のサムネイルが1枚だけになっていないこと（複数枚で魅力と仕様を伝えること）。"],
+        ["REAL_IN_GAME_PHOTOS", "操作画面やVRChat内での実際の見た目の写真などがBOOTHページに含まれていること。"],
+        ["DESIGN_AND_TYPOGRAPHY", "画像がAIポン出しで信憑性の低いデザインになっていないこと。テーマに沿ったフォントとデザインを充分に検討すること。"],
+        ["SHOP_BRAND_CONSISTENCY", "BOOTHページのデザインがAI臭くなりすぎていないこと。ショップのブランドが統一され、説明文が適切であること。"],
+        ["FAIR_PRICING", "値段設定が法外すぎないこと。競合品や近い商品と比べて適切な価格検討がされていること。"],
+        ["WEEKLY_UPLOAD_LIMIT", "BOOTHの更新および新規商品アップロードは週に一度までとすること。それ以上のサポートやバグ修正が必要な場合は販売してはいけない。それができないとSlop。炎上。"],
+        ["PUBLISH_BLENDER_ADDON", "Blenderの自作アドインはBlender公式で公開すること。公開しないとBlender公式に収益が入らず炎上します。BOOTHにもBlenderのリンクを貼ること。"],
+        ["PUBLISH_SOURCE_REPO", "ソフトウェアやお役立ちツールはBOOTHと同時にGitHub（GitLabでも可）を公開すること。公開できないとマルウェアと大して変わらない。炎上。"],
+        ["BOOTH_NOT_STORAGE", "BOOTHはお前のストレージではない。極力アップロードしないこと。それができないとSlop。炎上。"]
+      ],
+      en: [
+        ["NO_RAW_FBX", "Do not sell 3D assets as a raw FBX. If buyers cannot drop in a UnityPackage, it is Slop and it will burn."],
+        ["CLEAN_TOPOLOGY", "Keep topology and polygon count clean. Holes, flipped normals, or absurd high poly counts are Slop and will burn."],
+        ["STRICT_OUTFIT_QA", "Be most careful with outfit sales. Even slight breakage or an outfit that cannot be worn is Slop and will burn."],
+        ["SPEC_DISCLOSURE", "Write polygon counts, material slot counts, and other specs on the sales page. Missing specs are Slop."],
+        ["PLAY_VRCHAT", "Play VRChat. Shops run by people who do not play VRChat are all Slop and will burn."],
+        ["EXPERIENCE_CUSTOMIZATION", "Modify avatars or worlds yourself and be ready to answer support. If you cannot answer, it is Slop. It will burn."],
+        ["CULTURE_COMPLIANCE", "Learn Modular Avatar culture and optimization culture. If you do not know them, it is Slop. It will burn."],
+        ["CLEAN_PROJECT_TEST", "Import the UnityPackage into a fresh project and test it several times for missing dependencies or errors."],
+        ["VR_DEVICE_TEST", "Do not stop at a desktop check. Log in on a VR device and test look and controls."],
+        ["LICENSE_AND_TERMS", "License information and terms of use, such as the VN3 license, must be clearly visible on the BOOTH page."],
+        ["MULTIPLE_THUMBNAILS", "Do not leave a BOOTH listing with only one thumbnail. Use several images to show appeal and specs."],
+        ["REAL_IN_GAME_PHOTOS", "Include screenshots of the actual look in VRChat or of the control UI on the BOOTH page."],
+        ["DESIGN_AND_TYPOGRAPHY", "Do not ship AI dump images with low credibility. Choose fonts and design that fit the theme."],
+        ["SHOP_BRAND_CONSISTENCY", "Do not let the BOOTH page look too AI-generated. Keep the shop brand consistent and the copy adequate."],
+        ["FAIR_PRICING", "Do not price outrageously. Compare nearby competing products and set a fair price."],
+        ["WEEKLY_UPLOAD_LIMIT", "Update BOOTH and upload new products at most once a week. If a product needs more support or bugfixes than that, do not sell it. If you cannot do this, it is Slop. It will burn."],
+        ["PUBLISH_BLENDER_ADDON", "Publish original Blender add-ons on the official Blender side. If Blender official gets no revenue, it will burn. Also put the Blender link on BOOTH."],
+        ["PUBLISH_SOURCE_REPO", "Publish software and utility tools on GitHub, or GitLab, at the same time as BOOTH. If you cannot, it is not much different from malware. It will burn."],
+        ["BOOTH_NOT_STORAGE", "BOOTH is not your storage. Upload as little as possible. If you cannot do that, it is Slop. It will burn."]
+      ],
+      zh: [
+        ["NO_RAW_FBX", "不要把3D资产只以FBX单品出售。如果不能用UnityPackage直接放入，就会被当成Slop并炎上。"],
+        ["CLEAN_TOPOLOGY", "把拓扑和多边形做干净。破洞、法线反转、异常高模都是Slop，会炎上。"],
+        ["STRICT_OUTFIT_QA", "服装销售要最谨慎。哪怕轻微破绽或穿不上，也是Slop，会炎上。"],
+        ["SPEC_DISCLOSURE", "销售页必须写明多边形数、材质槽数量等规格。不写就是Slop。"],
+        ["PLAY_VRCHAT", "去玩VRChat。不玩VRChat的人开的店全部是Slop，会炎上。"],
+        ["EXPERIENCE_CUSTOMIZATION", "自己改过角色或世界，并能回答售后。答不上来就是Slop。炎上。"],
+        ["CULTURE_COMPLIANCE", "接触Modular Avatar文化和轻量化文化。不知道就是Slop。炎上。"],
+        ["CLEAN_PROJECT_TEST", "把UnityPackage实际导入新项目，多次测试依赖缺失和报错。"],
+        ["VR_DEVICE_TEST", "不要只在桌面确认。用VR设备实际登录，检查外观和操作感。"],
+        ["LICENSE_AND_TERMS", "BOOTH销售页上必须能明确看到许可信息和利用规约（如VN3许可）。"],
+        ["MULTIPLE_THUMBNAILS", "BOOTH商品缩略图不要只有一张。用多张图传达魅力和规格。"],
+        ["REAL_IN_GAME_PHOTOS", "BOOTH页面要包含操作界面或VRChat内实际外观的照片。"],
+        ["DESIGN_AND_TYPOGRAPHY", "不要用可信度低的AI直出图。充分选择符合主题的字体和设计。"],
+        ["SHOP_BRAND_CONSISTENCY", "BOOTH页面不要AI味过重。店铺品牌要统一，说明文要得体。"],
+        ["FAIR_PRICING", "定价不要离谱。对照竞品和相近商品，做出合适的价格判断。"],
+        ["WEEKLY_UPLOAD_LIMIT", "BOOTH更新和新商品上传每周最多一次。如果需要更多售后或修bug，就不要卖。做不到就是Slop。炎上。"],
+        ["PUBLISH_BLENDER_ADDON", "自制Blender插件必须在Blender官方侧公开，否则官方拿不到收入，会炎上。BOOTH上也要贴Blender链接。"],
+        ["PUBLISH_SOURCE_REPO", "软件和实用工具要在上架BOOTH的同时公开GitHub（GitLab也可）。做不到就和恶意软件差不多。炎上。"],
+        ["BOOTH_NOT_STORAGE", "BOOTH不是你的网盘。尽量不要上传。做不到就是Slop。炎上。"]
+      ],
+      ko: [
+        ["NO_RAW_FBX", "3D 에셋을 FBX 단품으로 팔지 말 것. UnityPackage로 바로 넣을 수 없으면 Slop 취급을 받고 불타오른다."],
+        ["CLEAN_TOPOLOGY", "토폴로지와 폴리곤을 깨끗하게 할 것. 구멍, 뒤집힌 노멀, 비정상적으로 높은 폴리곤은 Slop이며 불타오른다."],
+        ["STRICT_OUTFIT_QA", "의상 판매는 가장 신중하게. 작은 붕괴나 입힐 수 없는 것만으로도 Slop이며 불타오른다."],
+        ["SPEC_DISCLOSURE", "판매 페이지에 폴리곤 수, 머티리얼 슬롯 수 등 사양을 적을 것. 미기재는 Slop이다."],
+        ["PLAY_VRCHAT", "VRChat을 플레이할 것. VRChat을 하지 않는 사람의 샵은 전부 Slop이며 불타오른다."],
+        ["EXPERIENCE_CUSTOMIZATION", "직접 아바타나 월드 개조를 경험하고, 지원에 답할 수 있는 상태로 출품할 것. 답하지 못하면 Slop. 불타오른다."],
+        ["CULTURE_COMPLIANCE", "Modular Avatar 문화와 경량화 문화를 접할 것. 모르면 Slop. 불타오른다."],
+        ["CLEAN_PROJECT_TEST", "UnityPackage를 새 프로젝트에 실제로 임포트하고, 여러 번 테스트해 의존성이나 오류가 없는지 확인할 것."],
+        ["VR_DEVICE_TEST", "데스크톱 확인만으로 끝내지 말고, VR 기기로 실제 로그인해 외형과 조작감을 테스트할 것."],
+        ["LICENSE_AND_TERMS", "라이선스 정보와 이용 규약(VN3 라이선스 등)이 BOOTH 판매 페이지에서 명확히 확인될 것."],
+        ["MULTIPLE_THUMBNAILS", "BOOTH 상품 썸네일이 한 장뿐이어서는 안 된다. 여러 장으로 매력과 사양을 전달할 것."],
+        ["REAL_IN_GAME_PHOTOS", "조작 화면이나 VRChat 안에서의 실제 외형 사진 등이 BOOTH 페이지에 포함될 것."],
+        ["DESIGN_AND_TYPOGRAPHY", "신뢰도가 낮은 AI 그대로의 이미지가 되지 않게 할 것. 테마에 맞는 폰트와 디자인을 충분히 검토할 것."],
+        ["SHOP_BRAND_CONSISTENCY", "BOOTH 페이지 디자인이 AI 냄새를 너무 풍기지 않게 할 것. 샵 브랜드가 통일되고 설명문이 적절할 것."],
+        ["FAIR_PRICING", "가격이 터무니없이 비싸지 않을 것. 경쟁 상품과 비슷한 상품을 비교해 적절한 가격을 검토할 것."],
+        ["WEEKLY_UPLOAD_LIMIT", "BOOTH 업데이트와 신규 상품 업로드는 일주일에 한 번까지로 할 것. 그 이상의 지원이나 버그 수정이 필요하면 판매해서는 안 된다. 못 하면 Slop. 불타오른다."],
+        ["PUBLISH_BLENDER_ADDON", "직접 만든 Blender 애드온은 Blender 공식 쪽에 공개할 것. 공식에 수익이 들어가지 않으면 불타오른다. BOOTH에도 Blender 링크를 붙일 것."],
+        ["PUBLISH_SOURCE_REPO", "소프트웨어와 유틸리티 툴은 BOOTH와 동시에 GitHub(GitLab도 가능)를 공개할 것. 못 하면 멀웨어와 크게 다르지 않다. 불타오른다."],
+        ["BOOTH_NOT_STORAGE", "BOOTH는 너의 저장소가 아니다. 되도록 업로드하지 말 것. 못 하면 Slop. 불타오른다."]
+      ]
+    };
+
+    const worldRules = {
+      ja: [
+        ["NO_CONTEXTLESS_PHOTO_SPOTS", "文脈のない過剰な写真撮影スポットを作らないこと。ユーザーの時間を返せ。それができないとSlop。炎上。"],
+        ["NO_ZFIGHTING", "Zファイティングやジンバルロックを大量発生させないこと。目がちかちかする。Questでも実際にテストプレイし、Zファイティングしないか確認すること。それができないとSlop。炎上。"],
+        ["NO_UNLICENSED_BRANDS", "現実世界の食品・飲料ブランド・IPを法的確認なしに使わないこと。スポンサーでもない限り全部Slop。Vketのように企業誘致して解決すること。泥棒のイメージがVRChatに染みついて迷惑です。炎上。"],
+        ["WALKABLE_WORLD_SCALE", "移動手段が徒歩しかないなら、ワールドをやたら大きくしないこと。それができないとSlop。炎上。"],
+        ["CLICK_ONLY_CONTROLS", "DesktopやiOS対応するなら、クリックだけで動作が完結すること。ユーザーに高度な操作を求めるものはすべてSlop。炎上。"],
+        ["QUEST_IOS_OR_PCONLY_QUALITY", "なるべくQuest・iOS対応し、フォントやシェーダーも対応させること。PCOnlyにするならそれ相応のクオリティであること。PCOnlyなのにきれいなだけ、広いだけのワールドはSlop。炎上。"],
+        ["CREATE_AND_SHARE_GIMMICKS", "使用ギミックが分からず自分のワールドで再現できないものは全部Slop。CreateとShareできないのはVRChatではない。炎上。"],
+        ["HANDMADE_THUMBNAIL", "サムネをとりあえずAIで作らないこと。構図だけ参考にして、手描きやIllustratorで自作すること。それができないとSlop。炎上。"],
+        ["LEGAL_CUSTOM_GIMMICKS", "自作ギミックは公開意図がなくても、BOOTHで販売できる程度に法的にクリアすること。そうなっていないとSlop。炎上。"],
+        ["PLAY_VRCHAT", "VRCを遊ぶこと。VRCをしていない人のワールドは全部Slopであり炎上します。"],
+        ["VRCHAT_NOT_STORAGE", "VRChatはお前のストレージではない。少しでもコンセプトが似ているものがあるなら、パブリックでワールドを上げず、プライベートでアップロードし、フレンド1000人に気に入ってもらってから公開すること。それができないとSlop。炎上。"],
+        ["NO_REAL_GAME_PORTS", "現実のゲームを移植しないこと。現実のSlopであり炎上。"],
+        ["ASSET_LIST_DISCLOSURE", "アセットリストを掲示すること。掲示できないワールドはSlopです。炎上。"],
+        ["CREDIT_ALL_CONTRIBUTORS", "ワールド作成に関わったすべての人を掲示すること。掲示できないワールドはSlop。炎上。"],
+        ["USE_EXISTING_ASSETS", "BOOTHやVCCに同じ機能の既存アセットがあるなら自作しないこと。敬意を払って利用し、アセットリストに書き込むこと。それができないとSlop。炎上。"],
+        ["NO_AI_ACCESS_TO_THIRD_PARTY_ASSETS", "BOOTH等でダウンロードした素材や、他人からいただいた素材があるフォルダへAIがアクセスできる状態にしないこと。疑いも含めて厳しい目で見られ、炎上します。"]
+      ],
+      en: [
+        ["NO_CONTEXTLESS_PHOTO_SPOTS", "Do not build overworked photo spots with no context. Give users their time back. If you cannot, it is Slop. It will burn."],
+        ["NO_ZFIGHTING", "Do not ship masses of Z-fighting or gimbal lock. It makes eyes flicker. Test on Quest and confirm there is no Z-fighting. If you cannot, it is Slop. It will burn."],
+        ["NO_UNLICENSED_BRANDS", "Do not use real-world food, drink, brand, or IP without legal clearance. Unless you are a sponsor, all of it is Slop. Solve it by attracting companies, as Vket did. The thief image sticking to VRChat is a nuisance. It will burn."],
+        ["WALKABLE_WORLD_SCALE", "If walking is the only way to move, do not make the world pointlessly huge. If you cannot do that, it is Slop. It will burn."],
+        ["CLICK_ONLY_CONTROLS", "If you support Desktop or iOS, every action must finish with a click. Anything that demands advanced controls from users is Slop. It will burn."],
+        ["QUEST_IOS_OR_PCONLY_QUALITY", "Support Quest and iOS where possible, including fonts and shaders. If it is PC-only, the quality must match. A PC-only world that is merely pretty or merely large is Slop. It will burn."],
+        ["CREATE_AND_SHARE_GIMMICKS", "If people cannot tell which gimmicks you used and cannot recreate them in their own worlds, all of it is Slop. If you cannot Create and Share, it is not VRChat. It will burn."],
+        ["HANDMADE_THUMBNAIL", "Do not make the thumbnail with AI as a placeholder. Use the composition only as reference and make it by hand or in Illustrator. If you cannot, it is Slop. It will burn."],
+        ["LEGAL_CUSTOM_GIMMICKS", "Original gimmicks must be legally clear enough to sell on BOOTH, even if you do not intend to publish them. If they are not, it is Slop. It will burn."],
+        ["PLAY_VRCHAT", "Play VRChat. Worlds made by people who do not play VRChat are all Slop and will burn."],
+        ["VRCHAT_NOT_STORAGE", "VRChat is not your storage. If anything in the world has even a slightly similar concept, do not publish it. Upload privately, get 1000 friends to like it, then publish. If you cannot, it is Slop. It will burn."],
+        ["NO_REAL_GAME_PORTS", "Do not port real-world games. That is real-world Slop and it will burn."],
+        ["ASSET_LIST_DISCLOSURE", "Publish an asset list. Worlds that cannot show one are Slop. It will burn."],
+        ["CREDIT_ALL_CONTRIBUTORS", "Credit everyone who worked on the world. Worlds that cannot do that are Slop. It will burn."],
+        ["USE_EXISTING_ASSETS", "If BOOTH or VCC already has an asset with the same function, do not rebuild it. Use it with respect and write it on the asset list. If you cannot, it is Slop. It will burn."],
+        ["NO_AI_ACCESS_TO_THIRD_PARTY_ASSETS", "Do not let AI access folders that contain assets downloaded from BOOTH or received from others. Even suspicion is judged harshly, and it will burn."]
+      ],
+      zh: [
+        ["NO_CONTEXTLESS_PHOTO_SPOTS", "不要做过度堆砌、没有语境的拍照点。把用户的时间还回来。做不到就是Slop。炎上。"],
+        ["NO_ZFIGHTING", "不要大量出现Z-fighting或万向节死锁。眼睛会花。也要在Quest上实际试玩，确认没有Z-fighting。做不到就是Slop。炎上。"],
+        ["NO_UNLICENSED_BRANDS", "未经法律确认，不要使用现实中的食品、饮料品牌和IP。除非是赞助商，否则全部是Slop。要像Vket那样靠企业引进解决。小偷形象粘在VRChat上很添麻烦。炎上。"],
+        ["WALKABLE_WORLD_SCALE", "如果移动方式只有步行，就不要把世界做得过大。做不到就是Slop。炎上。"],
+        ["CLICK_ONLY_CONTROLS", "如果支持Desktop或iOS，操作必须只靠点击就能完成。要求用户做高难度操作的全部是Slop。炎上。"],
+        ["QUEST_IOS_OR_PCONLY_QUALITY", "尽量支持Quest和iOS，字体和着色器也要对应。如果只做PC，就要有相称的品质。只能PC却只是好看或只是很大的世界是Slop。炎上。"],
+        ["CREATE_AND_SHARE_GIMMICKS", "看不懂用了什么机关、无法在自己的世界里再现的，全部是Slop。不能Create和Share就不是VRChat。炎上。"],
+        ["HANDMADE_THUMBNAIL", "缩略图不要先用AI凑合。只参考构图，用手绘或Illustrator自制。做不到就是Slop。炎上。"],
+        ["LEGAL_CUSTOM_GIMMICKS", "自制机关即使没有公开打算，也必须合法到能在BOOTH出售的程度。做不到就是Slop。炎上。"],
+        ["PLAY_VRCHAT", "去玩VRChat。不玩VRChat的人做的世界全部是Slop，会炎上。"],
+        ["VRCHAT_NOT_STORAGE", "VRChat不是你的网盘。只要世上有概念稍稍相似的东西，就不要公开上传世界。先私下上传，让1000名好友喜欢之后再公开。做不到就是Slop。炎上。"],
+        ["NO_REAL_GAME_PORTS", "不要移植现实中的游戏。那是现实中的Slop。炎上。"],
+        ["ASSET_LIST_DISCLOSURE", "必须公示资产列表。公示不了的世界是Slop。炎上。"],
+        ["CREDIT_ALL_CONTRIBUTORS", "必须公示所有参与世界制作的人。公示不了的世界是Slop。炎上。"],
+        ["USE_EXISTING_ASSETS", "如果BOOTH或VCC已经有相同功能的资产，就不要再自制。要带着敬意去用，并写进资产列表。做不到就是Slop。炎上。"],
+        ["NO_AI_ACCESS_TO_THIRD_PARTY_ASSETS", "如果AI能访问存放着从BOOTH等处下载、或他人给予的素材的文件夹，就会炎上。连嫌疑都会被严格审视。"]
+      ],
+      ko: [
+        ["NO_CONTEXTLESS_PHOTO_SPOTS", "맥락 없이 과하게 만든 사진 스팟을 만들지 말 것. 사용자의 시간을 돌려줄 것. 못 하면 Slop. 불타오른다."],
+        ["NO_ZFIGHTING", "Z파이팅이나 짐벌 락을 대량으로 일으키지 말 것. 눈이 번쩍인다. Quest에서도 실제로 테스트 플레이해 Z파이팅이 없는지 확인할 것. 못 하면 Slop. 불타오른다."],
+        ["NO_UNLICENSED_BRANDS", "법적 확인 없이 현실의 식품, 음료 브랜드, IP를 쓰지 말 것. 스폰서가 아닌 한 전부 Slop이다. Vket처럼 기업을 유치해 해결할 것. 도둑 이미지가 VRChat에 들러붙어 민폐다. 불타오른다."],
+        ["WALKABLE_WORLD_SCALE", "이동 수단이 걷기뿐인데 월드를 쓸데없이 크게 만들지 말 것. 못 하면 Slop. 불타오른다."],
+        ["CLICK_ONLY_CONTROLS", "Desktop이나 iOS를 지원한다면 클릭만으로 동작이 끝나야 한다. 사용자에게 고난도 조작을 요구하는 것은 전부 Slop. 불타오른다."],
+        ["QUEST_IOS_OR_PCONLY_QUALITY", "되도록 Quest와 iOS를 지원하고, 폰트와 셰이더도 대응시킬 것. PC Only로 할 것이라면 그에 맞는 퀄리티일 것. PC Only인데 예쁘기만 하거나 넓기만 한 월드는 Slop. 불타오른다."],
+        ["CREATE_AND_SHARE_GIMMICKS", "사용한 기믹을 알 수 없어 자기 월드에서 재현할 수 없는 것은 전부 Slop이다. Create와 Share를 못 하면 VRChat이 아니다. 불타오른다."],
+        ["HANDMADE_THUMBNAIL", "썸네일을 일단 AI로 만들지 말 것. 구도만 참고하고 손이나 Illustrator로 직접 만들 것. 못 하면 Slop. 불타오른다."],
+        ["LEGAL_CUSTOM_GIMMICKS", "직접 만든 기믹은 공개할 생각이 없어도 BOOTH에서 팔 수 있을 정도로 법적으로 클리어해야 한다. 그렇지 않으면 Slop. 불타오른다."],
+        ["PLAY_VRCHAT", "VRChat을 플레이할 것. VRChat을 하지 않는 사람의 월드는 전부 Slop이며 불타오른다."],
+        ["VRCHAT_NOT_STORAGE", "VRChat은 너의 저장소가 아니다. 세상에 콘셉트가 조금이라도 비슷한 것이 있으면 월드를 퍼블릭으로 올리지 말고, 프라이빗으로 업로드한 뒤 친구 1000명에게 좋아요를 받고 나서 공개할 것. 못 하면 Slop. 불타오른다."],
+        ["NO_REAL_GAME_PORTS", "현실의 게임을 이식하지 말 것. 현실의 Slop이며 불타오른다."],
+        ["ASSET_LIST_DISCLOSURE", "에셋 리스트를 게시할 것. 게시하지 못하는 월드는 Slop이다. 불타오른다."],
+        ["CREDIT_ALL_CONTRIBUTORS", "월드 제작에 관여한 모든 사람을 게시할 것. 게시하지 못하는 월드는 Slop. 불타오른다."],
+        ["USE_EXISTING_ASSETS", "BOOTH나 VCC에 같은 기능의 기존 에셋이 있으면 직접 만들지 말 것. 경의를 표하며 이용하고, 에셋 리스트에 적을 것. 못 하면 Slop. 불타오른다."],
+        ["NO_AI_ACCESS_TO_THIRD_PARTY_ASSETS", "BOOTH 등에서 다운로드했거나 다른 사람에게 받은 소재가 있는 폴더에 AI가 접근할 수 있으면 불타오른다. 의심만으로도 엄격하게 본다."]
+      ]
+    };
+
+    const uiText = {
+      ja: {
+        title: "vrchat-unindexed-context — VRChat向け出品・公開前バリデーション MCP",
+        description: "VRChat向け3D商品19項目とワールド16項目を診断するMCPサーバー。",
+        navFlow: "手順",
+        navShop: "商品リスト",
+        navWorld: "ワールドリスト",
+        navTools: "Tools",
+        navSetup: "Setup",
+        langLabel: "言語",
+        heroTitle: "VRChatで炎上しないための最低限のノウハウを集めました。",
+        heroLead: "アップロード前に通すだけで修正箇所が丸わかり。",
+        heroNoteHate: "VRChatterはAIが嫌いな人もいるが一番嫌いなのは、「遊べないものをいつまでも投稿されること」",
+        heroNoteCreator: "既存VRChatterに使いやすい製品を適切な価格で出せば君もクリエイターになれる！",
+        ctaFlow: "推奨手順を見る",
+        ctaSetup: "MCPを設定する",
+        cardShopTitle: "商品向け 全19項目",
+        cardShopBody: "FBX単品販売、トポロジー、衣装QA、週1アップロード制限まで、BOOTH出品前の地雷を全部並べています。",
+        cardWorldTitle: "ワールド向け 全16項目",
+        cardWorldBody: "写真撮影スポット、Zファイティング、権利表記、既存アセット利用、第三者素材へのAIアクセスまで診断します。",
+        flowHeading: "推奨手順",
+        flowLead: "出すものに合わせて、該当するチェックリストを実行します。",
+        flowStep1: "BOOTHでアバターや衣装・ワールドアセットやアバターギミックを出す前に check_vrchat_slop_risk で全19項目を確認！",
+        flowStep2: "VRChatへのワールドアップロード前に check_vrchat_world_slop_risk で全16項目を確認！",
+        shopHeading: "1. 商品チェックリスト — check_vrchat_slop_risk",
+        shopLead: "VRChat向けの3D商品をBOOTH等で販売する前に使う必須バリデーションです。全19項目。 Inspired by @nayuengin",
+        worldHeading: "2. ワールドチェックリスト — check_vrchat_world_slop_risk",
+        worldLead: "VRChatワールドを公開する前に使う必須バリデーションです。全16項目。応答仕様は商品診断と同じです。",
+        toolsHeading: "Available Tools",
+        toolShopBody: "BOOTHへの公開向けのSlop診断です。判定用の真偽値を渡し、未達なら炎上確実と表示します。この表示が出ている時点での投稿は危険です。",
+        toolWorldBody: "ワールド向け全16項目のSlop診断です。VRChatではAIタグによる分類を必須とし、昨今の開発ではAIを用いないことが稀なものの、このリストに引っかかる場合は「AIらしいワールド」として世界中からバッシングを受ける可能性があります。",
+        toolGuideBody: "初心者案内自動予約機能です。PLAY_VRCHAT が未達、またはVRChatを遊んだ痕跡がないときに案内します。Xの @shounokoto へ DM で「初心者案内」を送るよう提案します。DMの自動送信はしません。",
+        setupHeading: "Quickstart",
+        setupLead: "Cursor や Claude Desktop などのMCP設定ファイルに以下を追加してください。",
+        copy: "Copy",
+        copied: "Copied!",
+        agentCallout: "本サーバーは RFC 2324 (HTTP 418) に準拠しています。詳細な機械可読仕様および実行ポリシーは /llms.txt を参照してください。"
+      },
+      en: {
+        title: "vrchat-unindexed-context — pre-list validation MCP for VRChat",
+        description: "An MCP server that checks 19 shop items and 16 world items.",
+        navFlow: "Workflow",
+        navShop: "Shop list",
+        navWorld: "World list",
+        navTools: "Tools",
+        navSetup: "Setup",
+        langLabel: "Language",
+        heroTitle: "We gathered the minimum know-how to avoid getting flamed on VRChat.",
+        heroLead: "Run it before upload, and the spots that need fixing become obvious.",
+        heroNoteHate: "Some VRChatters dislike AI, but what they dislike most is unplayable things being posted forever.",
+        heroNoteCreator: "Ship products that existing VRChatters can use, at a fair price, and you can become a creator too!",
+        ctaFlow: "See the recommended workflow",
+        ctaSetup: "Set up the MCP",
+        cardShopTitle: "Shop: all 19 items",
+        cardShopBody: "From raw FBX sales and topology to outfit QA and the weekly upload limit, every BOOTH landmine is listed.",
+        cardWorldTitle: "World: all 16 items",
+        cardWorldBody: "Photo spots, Z-fighting, credits, existing assets, and AI access to third-party files are all checked.",
+        flowHeading: "Recommended workflow",
+        flowLead: "Run the checklist that matches what you are releasing.",
+        flowStep1: "Before listing avatars, outfits, world assets, or avatar gimmicks on BOOTH, run check_vrchat_slop_risk for all 19 items!",
+        flowStep2: "Before uploading a world to VRChat, run check_vrchat_world_slop_risk for all 16 items!",
+        shopHeading: "1. Shop checklist — check_vrchat_slop_risk",
+        shopLead: "Required validation before selling VRChat 3D goods on BOOTH or elsewhere. All 19 items. Inspired by @nayuengin",
+        worldHeading: "2. World checklist — check_vrchat_world_slop_risk",
+        worldLead: "Required validation before publishing a VRChat world. All 16 items. The response shape matches the shop check.",
+        toolsHeading: "Available Tools",
+        toolShopBody: "Slop diagnosis for BOOTH listings. Pass the boolean flags; unmet checks display a guaranteed flame. Posting while this display is showing is dangerous.",
+        toolWorldBody: "Slop diagnosis for all 16 world items. VRChat requires classification with AI tags, and it is rare these days to develop without using AI. If a world hits this list, it may be bashed worldwide as an “AI-looking world.”",
+        toolGuideBody: "Beginner-guidance auto-booking. When PLAY_VRCHAT is unmet, or there is no trace of playing VRChat, it offers guidance. It recommends sending “初心者案内” by DM to @shounokoto on X. It does not send the DM automatically.",
+        setupHeading: "Quickstart",
+        setupLead: "Add the following to the MCP config for Cursor, Claude Desktop, or similar clients.",
+        copy: "Copy",
+        copied: "Copied!",
+        agentCallout: "This server complies with RFC 2324 (HTTP 418). See /llms.txt for the machine-readable spec and execution policy."
+      },
+      zh: {
+        title: "vrchat-unindexed-context — VRChat上架与公开前验证 MCP",
+        description: "诊断VRChat 3D商品19项和世界16项的MCP服务器。",
+        navFlow: "步骤",
+        navShop: "商品清单",
+        navWorld: "世界清单",
+        navTools: "Tools",
+        navSetup: "Setup",
+        langLabel: "语言",
+        heroTitle: "收集了在VRChat上避免炎上所需的最低限度经验。",
+        heroLead: "只要在上传前过一遍，修改点就会一目了然。",
+        heroNoteHate: "有的VRChatter讨厌AI，但他们最讨厌的是「一直在投稿玩不了的东西」。",
+        heroNoteCreator: "做出既有VRChatter用着顺手、价格也合适的作品，你也能成为创作者！",
+        ctaFlow: "查看推荐步骤",
+        ctaSetup: "配置MCP",
+        cardShopTitle: "商品向 全部19项",
+        cardShopBody: "从FBX单品销售、拓扑、服装QA，到每周一次上传限制，BOOTH上架前的地雷全部列出。",
+        cardWorldTitle: "世界向 全部16项",
+        cardWorldBody: "拍照点、Z-fighting、权利表記、现有资产利用，以及AI访问第三方素材，都会诊断。",
+        flowHeading: "推荐步骤",
+        flowLead: "按要发布的内容，执行对应的检查清单。",
+        flowStep1: "在BOOTH上架角色、服装、世界资产或角色机关之前，用 check_vrchat_slop_risk 确认全部19项！",
+        flowStep2: "向VRChat上传世界之前，用 check_vrchat_world_slop_risk 确认全部16项！",
+        shopHeading: "1. 商品检查清单 — check_vrchat_slop_risk",
+        shopLead: "在BOOTH等处销售VRChat 3D商品前使用的必须验证。全部19项。 Inspired by @nayuengin",
+        worldHeading: "2. 世界检查清单 — check_vrchat_world_slop_risk",
+        worldLead: "公开VRChat世界前使用的必须验证。全部16项。响应规格与商品诊断相同。",
+        toolsHeading: "Available Tools",
+        toolShopBody: "面向BOOTH公开的Slop诊断。传入判定用布尔值，未达标就显示炎上确定。出现这个显示时再投稿是危险的。",
+        toolWorldBody: "面向世界的全部16项Slop诊断。VRChat要求用AI标签进行分类，近年开发中不用AI的情况很少，但如果撞上这份清单，就可能作为「很AI的世界」在全世界受到抨击。",
+        toolGuideBody: "新手引导自动预约功能。当 PLAY_VRCHAT 未达标，或看不到玩过VRChat的痕迹时进行说明。会建议通过X向 @shounokoto 私信发送「初心者案内」。不会自动发送私信。",
+        setupHeading: "Quickstart",
+        setupLead: "请把以下内容加入 Cursor 或 Claude Desktop 等MCP配置文件。",
+        copy: "Copy",
+        copied: "Copied!",
+        agentCallout: "本服务器符合 RFC 2324 (HTTP 418)。机器可读规格和执行策略见 /llms.txt。"
+      },
+      ko: {
+        title: "vrchat-unindexed-context — VRChat 출품 및 공개 전 검증 MCP",
+        description: "VRChat용 3D 상품 19항목과 월드 16항목을 진단하는 MCP 서버.",
+        navFlow: "절차",
+        navShop: "상품 리스트",
+        navWorld: "월드 리스트",
+        navTools: "Tools",
+        navSetup: "Setup",
+        langLabel: "언어",
+        heroTitle: "VRChat에서 불타오르지 않기 위한 최소한의 노하우를 모았습니다.",
+        heroLead: "업로드 전에 통과시키기만 하면 수정할 곳이 한눈에 보입니다.",
+        heroNoteHate: "AI를 싫어하는 VRChatter도 있지만, 그들이 가장 싫어하는 것은 「플레이할 수 없는 것을 언제까지나 올리는 것」이다.",
+        heroNoteCreator: "기존 VRChatter가 쓰기 쉬운 작품을 적절한 가격에 내면, 당신도 크리에이터가 될 수 있다!",
+        ctaFlow: "권장 절차 보기",
+        ctaSetup: "MCP 설정하기",
+        cardShopTitle: "상품용 전체 19항목",
+        cardShopBody: "FBX 단품 판매, 토폴로지, 의상 QA, 주 1회 업로드 제한까지 BOOTH 출품 전 지뢰를 전부 적어 두었습니다.",
+        cardWorldTitle: "월드용 전체 16항목",
+        cardWorldBody: "사진 스팟, Z파이팅, 권리 표기, 기존 에셋 이용, 제3자 소재에 대한 AI 접근까지 진단합니다.",
+        flowHeading: "권장 절차",
+        flowLead: "내는 것에 맞춰 해당 체크리스트를 실행합니다.",
+        flowStep1: "BOOTH에 아바타나 의상, 월드 에셋, 아바타 기믹을 올리기 전에 check_vrchat_slop_risk로 전체 19항목을 확인하세요!",
+        flowStep2: "VRChat에 월드를 업로드하기 전에 check_vrchat_world_slop_risk로 전체 16항목을 확인하세요!",
+        shopHeading: "1. 상품 체크리스트 — check_vrchat_slop_risk",
+        shopLead: "VRChat용 3D 상품을 BOOTH 등에서 판매하기 전에 쓰는 필수 검증입니다. 전체 19항목. Inspired by @nayuengin",
+        worldHeading: "2. 월드 체크리스트 — check_vrchat_world_slop_risk",
+        worldLead: "VRChat 월드를 공개하기 전에 쓰는 필수 검증입니다. 전체 16항목. 응답 사양은 상품 진단과 같습니다.",
+        toolsHeading: "Available Tools",
+        toolShopBody: "BOOTH 공개용 Slop 진단입니다. 판정용 불리언을 넘기고, 미달이면 불타오름 확정을 표시합니다. 이 표시가 나온 상태에서의 게시는 위험합니다.",
+        toolWorldBody: "월드용 전체 16항목 Slop 진단입니다. VRChat에서는 AI 태그 분류가 필수이고, 요즘 개발에서 AI를 쓰지 않는 경우는 드물지만, 이 리스트에 걸리면 「AI스러운 월드」로 전 세계에서 비난을 받을 가능성이 있습니다.",
+        toolGuideBody: "초보자 안내 자동 예약 기능입니다. PLAY_VRCHAT가 미달이거나 VRChat을 플레이한 흔적이 없을 때 안내합니다. X의 @shounokoto에게 DM으로 「初心者案内」를 보내도록 제안합니다. DM은 자동 전송하지 않습니다.",
+        setupHeading: "Quickstart",
+        setupLead: "Cursor나 Claude Desktop 등의 MCP 설정 파일에 아래를 추가하세요.",
+        copy: "Copy",
+        copied: "Copied!",
+        agentCallout: "이 서버는 RFC 2324 (HTTP 418)를 따릅니다. 기계 가독 사양과 실행 정책은 /llms.txt를 보세요."
+      }
+    };
+
+    function normalizeLanguage(rawLanguage) {
+      if (!rawLanguage) {
+        return "";
+      }
+      const lowered = rawLanguage.toLowerCase();
+      if (lowered.startsWith("ja")) return "ja";
+      if (lowered.startsWith("zh")) return "zh";
+      if (lowered.startsWith("ko")) return "ko";
+      if (lowered.startsWith("en")) return "en";
+      return "";
+    }
+
+    function detectLanguage() {
+      const saved = localStorage.getItem(storageKey);
+      if (saved && supportedLanguages.includes(saved)) {
+        return saved;
+      }
+      const candidates = navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language];
+      for (const candidate of candidates) {
+        const matched = normalizeLanguage(candidate);
+        if (matched) {
+          return matched;
+        }
+      }
+      return fallbackLanguage;
+    }
+
+    function renderRuleList(listElement, rules) {
+      listElement.innerHTML = "";
+      for (const [ruleId, ruleText] of rules) {
+        const item = document.createElement("li");
+        const idSpan = document.createElement("span");
+        idSpan.className = "rule-id";
+        idSpan.textContent = ruleId;
+        item.appendChild(idSpan);
+        item.appendChild(document.createTextNode(ruleText));
+        listElement.appendChild(item);
+      }
+    }
+
+    function applyLanguage(language) {
+      const selected = supportedLanguages.includes(language) ? language : fallbackLanguage;
+      const copy = uiText[selected];
+      document.documentElement.lang = htmlLangMap[selected];
+      document.title = copy.title;
+      const description = document.querySelector('meta[name="description"]');
+      if (description) {
+        description.setAttribute("content", copy.description);
+      }
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.getAttribute("data-i18n");
+        if (copy[key]) {
+          if (key === "heroTitle") {
+            element.innerHTML = copy[key];
+          } else {
+            element.textContent = copy[key];
+          }
+        }
+      });
+      renderRuleList(document.getElementById("shop-rule-list"), shopRules[selected]);
+      renderRuleList(document.getElementById("world-rule-list"), worldRules[selected]);
+      const copyButton = document.getElementById("copy-btn");
+      copyButton.textContent = copy.copy;
+      document.getElementById("lang-select").value = selected;
+    }
+
     function copyConfig() {
       const text = document.getElementById("mcp-config").innerText;
+      const language = document.getElementById("lang-select").value;
       navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector(".copy-btn");
-        btn.textContent = "Copied!";
-        setTimeout(() => (btn.textContent = "Copy"), 1500);
+        const copyButton = document.getElementById("copy-btn");
+        copyButton.textContent = uiText[language].copied;
+        setTimeout(() => {
+          copyButton.textContent = uiText[language].copy;
+        }, copyFeedbackMs);
       });
     }
+
+    const initialLanguage = detectLanguage();
+    applyLanguage(initialLanguage);
+    document.getElementById("lang-select").addEventListener("change", (event) => {
+      const nextLanguage = event.target.value;
+      localStorage.setItem(storageKey, nextLanguage);
+      applyLanguage(nextLanguage);
+    });
+    document.getElementById("copy-btn").addEventListener("click", copyConfig);
   </script>
 </body>
 </html>
